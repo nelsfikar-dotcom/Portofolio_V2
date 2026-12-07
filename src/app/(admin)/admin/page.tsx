@@ -57,6 +57,9 @@ export default async function AdminDashboardPage() {
     recentProjects,
     recentArticles,
     profile,
+    totalMedia,
+    totalAnalyticsLogs,
+    recentTelemetry,
   ] = await Promise.all([
     prisma.project.count(),
     prisma.project.count({ where: { status: ContentStatus.PUBLISHED } }),
@@ -81,6 +84,12 @@ export default async function AdminDashboardPage() {
       orderBy: { createdAt: 'desc' },
     }),
     prisma.profile.findFirst(),
+    prisma.media.count(),
+    prisma.analyticsLog.count(),
+    prisma.analyticsLog.findMany({
+      take: 5,
+      orderBy: { createdAt: 'desc' },
+    }),
   ]);
 
   const totalSkills = allSkills.length;
@@ -1197,6 +1206,84 @@ export default async function AdminDashboardPage() {
                   </Grid>
                 ))}
               </Grid>
+            </Box>
+
+            {/* Live Terminal & Interaction Telemetry */}
+            <Box sx={{ mt: 3, pt: 2.5, borderTop: '1px solid rgba(255, 255, 255, 0.06)' }}>
+              <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1.25 }}>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    fontFamily: 'var(--font-mono), monospace',
+                    color: '#10B981',
+                    fontWeight: 700,
+                  }}
+                >
+                  LIVE TERMINAL & VISITOR TELEMETRY ({totalAnalyticsLogs} EVENTS)
+                </Typography>
+                <Chip
+                  label={`${totalMedia} Media Assets`}
+                  size="small"
+                  sx={{
+                    height: 20,
+                    fontSize: '0.62rem',
+                    fontFamily: 'var(--font-mono)',
+                    bgcolor: 'rgba(56, 189, 248, 0.12)',
+                    color: '#38BDF8',
+                  }}
+                />
+              </Stack>
+
+              {recentTelemetry.length === 0 ? (
+                <Typography variant="caption" color="text.secondary">
+                  Belum ada log interaksi terminal yang tercatat.
+                </Typography>
+              ) : (
+                <Stack spacing={0.75}>
+                  {recentTelemetry.map((log) => (
+                    <Box
+                      key={log.id}
+                      sx={{
+                        p: 1,
+                        borderRadius: '6px',
+                        bgcolor: 'rgba(255, 255, 255, 0.02)',
+                        border: '1px solid rgba(255, 255, 255, 0.05)',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '0.7rem',
+                          color: '#F8FAFC',
+                        }}
+                      >
+                        {log.eventType === 'TERMINAL_COMMAND' ? (
+                          <>
+                            <Box component="span" sx={{ color: '#10B981', mr: 0.75 }}>
+                              $
+                            </Box>
+                            {log.payload}
+                          </>
+                        ) : (
+                          log.eventType
+                        )}
+                      </Typography>
+                      <Typography
+                        sx={{
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '0.62rem',
+                          color: '#64748B',
+                        }}
+                      >
+                        {formatDate(log.createdAt)}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Stack>
+              )}
             </Box>
           </Paper>
         </Grid>

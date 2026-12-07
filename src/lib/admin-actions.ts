@@ -1,9 +1,11 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { getAdminSession, loginAdmin, logoutAdmin } from '@/lib/auth';
 import { ContentStatus, SkillCategory } from '@prisma/client';
+import { getSeoConfig as getCachedSeoConfig } from '@/lib/seo-config';
+import type { SeoConfig } from '@/types/seo';
 
 // Helper verifikasi sesi
 async function requireAuth() {
@@ -50,6 +52,9 @@ export async function updateProfile(data: {
   githubUrl?: string;
   linkedinUrl?: string;
   cvUrl?: string;
+  availabilityStatus?: string;
+  availabilityColor?: string;
+  statusNote?: string;
 }) {
   await requireAuth();
 
@@ -88,6 +93,10 @@ export async function saveProject(data: {
   liveUrl?: string;
   repoUrl?: string;
   technologies: string[]; // nama-nama teknologi
+  problemStatement?: string;
+  solutionDetails?: string;
+  challengesFaced?: string;
+  metricsImpact?: string;
 }) {
   await requireAuth();
 
@@ -113,6 +122,10 @@ export async function saveProject(data: {
         status: data.status,
         liveUrl: data.liveUrl || null,
         repoUrl: data.repoUrl || null,
+        problemStatement: data.problemStatement || null,
+        solutionDetails: data.solutionDetails || null,
+        challengesFaced: data.challengesFaced || null,
+        metricsImpact: data.metricsImpact || null,
         technologies: {
           create: techCreate,
         },
@@ -133,6 +146,10 @@ export async function saveProject(data: {
         status: data.status,
         liveUrl: data.liveUrl || null,
         repoUrl: data.repoUrl || null,
+        problemStatement: data.problemStatement || null,
+        solutionDetails: data.solutionDetails || null,
+        challengesFaced: data.challengesFaced || null,
+        metricsImpact: data.metricsImpact || null,
         technologies: {
           create: techCreate,
         },
@@ -215,6 +232,7 @@ export async function saveExperience(data: {
   startDate: string;
   endDate?: string;
   isCurrent: boolean;
+  categoryType?: string;
 }) {
   await requireAuth();
 
@@ -231,6 +249,7 @@ export async function saveExperience(data: {
         startDate: startDateParsed,
         endDate: data.isCurrent ? null : endDateParsed,
         isCurrent: data.isCurrent,
+        categoryType: data.categoryType || 'WORK',
       },
     });
   } else {
@@ -242,6 +261,7 @@ export async function saveExperience(data: {
         startDate: startDateParsed,
         endDate: data.isCurrent ? null : endDateParsed,
         isCurrent: data.isCurrent,
+        categoryType: data.categoryType || 'WORK',
       },
     });
   }
@@ -339,3 +359,84 @@ export async function deleteMessage(id: string) {
   revalidatePath('/admin');
   return { success: true };
 }
+
+// ----------------------------------------------------
+// 8. SITE SETTINGS & THEME
+// ----------------------------------------------------
+export async function saveSiteSetting(key: string, value: string) {
+  await requireAuth();
+  await prisma.siteSetting.upsert({
+    where: { key },
+    update: { value },
+    create: { key, value },
+  });
+  revalidatePath('/');
+  revalidatePath('/admin/settings');
+  return { success: true };
+}
+
+export async function getSiteSettings(): Promise<Record<string, string>> {
+  try {
+    const settings = await prisma.siteSetting.findMany();
+    const result: Record<string, string> = {};
+    for (const s of settings) {
+      result[s.key] = s.value;
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+// ----------------------------------------------------
+// 9. TELEMETRY / ANALYTICS
+// ----------------------------------------------------
+export async function recordAnalyticsEvent(eventType: string, payload?: string) {
+  try {
+    await prisma.analyticsLog.create({
+      data: {
+        eventType,
+        payload: payload || null,
+      },
+    });
+    return { success: true };
+  } catch {
+    return { success: false };
+  }
+}
+
+// ----------------------------------------------------
+// 10. MEDIA ASSETS
+// ----------------------------------------------------
+export async function deleteMedia(id: string) {
+  await requireAuth();
+  await prisma.media.delete({ where: { id } });
+  revalidatePath('/admin/media');
+  return { success: true };
+}
+
+// ----------------------------------------------------
+// 11. SEO & METADATA CONFIG
+// ----------------------------------------------------
+export async function getSeoConfig(): Promise<SeoConfig> {
+  return getCachedSeoConfig();
+}
+
+export async function updateSeoConfig(config: Partial<SeoConfig>) {
+  await requireAuth();
+  const current = await getSeoConfig();
+  const merged = { ...current, ...config };
+
+  await prisma.siteSetting.upsert({
+    where: { key: 'seo_config' },
+    update: { value: JSON.stringify(merged) },
+    create: { key: 'seo_config', value: JSON.stringify(merged) },
+  });
+
+  updateTag('seo-config');
+  revalidatePath('/', 'layout');
+  revalidatePath('/admin/seo');
+  return { success: true };
+}
+
+

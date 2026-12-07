@@ -1,11 +1,22 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, Stack, Paper, Chip } from '@mui/material';
+import { Box, Typography, Stack, Paper, Chip, Button, Grid } from '@mui/material';
 import TerminalIcon from '@mui/icons-material/Terminal';
 import HubOutlinedIcon from '@mui/icons-material/HubOutlined';
 import SpeedOutlinedIcon from '@mui/icons-material/SpeedOutlined';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutlined';
+import ViewInArIcon from '@mui/icons-material/ViewInAr';
+import CodeIcon from '@mui/icons-material/Code';
+import HeroCanvasWrapper from '@/components/canvas/HeroCanvasWrapper';
+import InteractiveTerminal from '@/components/public/InteractiveTerminal';
+import BoltIcon from '@mui/icons-material/Bolt';
+import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
+import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import LaunchIcon from '@mui/icons-material/Launch';
+import { useExperience } from '@/context/ExperienceContext';
+import { soundFx } from '@/lib/sound';
 
 const ROLES = [
   'Full-Stack Software Engineer',
@@ -100,43 +111,61 @@ const FLOATING_TECH_BADGES = [
     label: 'TypeScript',
     className: 'float-tech-2',
     hideOnMobile: false,
-    sx: { top: -15, right: { xs: 14, sm: 26 } },
-  },
-  {
-    id: 'react' as const,
-    label: 'React',
-    className: 'float-tech-3',
-    hideOnMobile: true,
-    sx: { bottom: -15, left: 28 },
+    sx: { top: -18, right: { xs: 16, sm: 26 } },
   },
   {
     id: 'prisma' as const,
-    label: 'Prisma',
+    label: 'Prisma ORM',
+    className: 'float-tech-3',
+    hideOnMobile: true,
+    sx: { bottom: -16, left: 28 },
+  },
+  {
+    id: 'react' as const,
+    label: 'React 19',
     className: 'float-tech-4',
     hideOnMobile: true,
-    sx: { bottom: -15, right: 28 },
+    sx: { bottom: -14, right: 30 },
   },
 ];
 
-export default function HeroDeveloperVisual() {
-  const [activeTab, setActiveTab] = useState<'profile' | 'architecture' | 'runtime'>('profile');
+interface HeroDeveloperVisualProps {
+  availabilityText?: string;
+  availabilityColor?: string;
+}
+
+export default function HeroDeveloperVisual({
+  availabilityText = 'AVAILABLE FOR FULL-STACK & ENGINEERING PROJECTS',
+  availabilityColor = '#10B981',
+}: HeroDeveloperVisualProps) {
+  const { isRecruiterMode } = useExperience();
+  const [viewMode, setViewMode] = useState<'terminal' | 'spec' | '3d' | 'recruiter'>('terminal');
+  const [activeSpecTab, setActiveSpecTab] = useState<'profile' | 'architecture' | 'runtime'>('profile');
+
+  useEffect(() => {
+    if (isRecruiterMode) {
+      setViewMode('recruiter');
+    } else if (viewMode === 'recruiter') {
+      setViewMode('terminal');
+    }
+  }, [isRecruiterMode]);
 
   return (
-    <Box sx={{ position: 'relative', py: 1.5 }}>
-      {/* Ambient Emerald-Cyan Glow */}
+    <Box sx={{ position: 'relative', width: '100%', maxWidth: 580, mx: 'auto' }}>
+      {/* Ambient Radial Glow */}
       <Box
         sx={{
           position: 'absolute',
-          inset: -16,
+          inset: -20,
           background:
-            'radial-gradient(circle at 70% 30%, rgba(16, 185, 129, 0.14) 0%, rgba(6, 182, 212, 0.07) 45%, transparent 70%)',
-          filter: 'blur(24px)',
+            'radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.16) 0%, rgba(6, 182, 212, 0.08) 45%, transparent 70%)',
+          filter: 'blur(32px)',
           zIndex: 0,
           pointerEvents: 'none',
         }}
       />
 
-      {/* Subtle Floating Tech Badges around Hero Perimeter (Non-intrusive, Reduced Motion Safe) */}
+      {/* Floating Tech Badges */}
       {FLOATING_TECH_BADGES.map((badge) => (
         <Box
           key={badge.id}
@@ -146,27 +175,30 @@ export default function HeroDeveloperVisual() {
             zIndex: 3,
             display: badge.hideOnMobile ? { xs: 'none', sm: 'inline-flex' } : 'inline-flex',
             alignItems: 'center',
-            gap: 0.75,
-            px: 1.35,
-            py: 0.45,
+            gap: 0.9,
+            px: 1.5,
+            py: 0.65,
             borderRadius: '999px',
-            bgcolor: 'rgba(12, 16, 25, 0.88)',
-            border: '1px solid rgba(148, 163, 184, 0.18)',
-            backdropFilter: 'blur(8px)',
-            boxShadow: '0 8px 20px rgba(0, 0, 0, 0.25)',
-            opacity: 0.86,
-            pointerEvents: 'none',
-            userSelect: 'none',
+            bgcolor: 'rgba(10, 14, 23, 0.92)',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            backdropFilter: 'blur(10px)',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.45)',
+            transition: 'all 0.25s ease',
+            cursor: 'default',
+            '&:hover': {
+              borderColor: 'rgba(16, 185, 129, 0.45)',
+              transform: 'translateY(-2px) scale(1.04)',
+            },
             ...badge.sx,
           }}
         >
           <FloatingTechBadgeIcon id={badge.id} />
           <Typography
             sx={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.67rem',
-              fontWeight: 600,
-              color: '#CBD5E1',
+              fontFamily: 'var(--font-mono), monospace',
+              fontSize: '0.72rem',
+              fontWeight: 700,
+              color: '#F8FAFC',
               letterSpacing: '0.02em',
             }}
           >
@@ -175,7 +207,7 @@ export default function HeroDeveloperVisual() {
         </Box>
       ))}
 
-      {/* Interactive Engineering Blueprint Card */}
+      {/* Outer Card Container */}
       <Paper
         elevation={0}
         sx={{
@@ -188,13 +220,13 @@ export default function HeroDeveloperVisual() {
           boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45)',
         }}
       >
-        {/* Top Window Header with Interactive Tabs */}
+        {/* Top Control Bar: View Switcher (Terminal / Spec / 3D Canvas) */}
         <Box
           sx={{
             px: 2,
-            py: 1.25,
-            bgcolor: 'rgba(22, 29, 43, 0.88)',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.07)',
+            py: 1.1,
+            bgcolor: 'rgba(22, 29, 43, 0.9)',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -206,226 +238,455 @@ export default function HeroDeveloperVisual() {
             <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: '#EF4444' }} />
             <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: '#F59E0B' }} />
             <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: '#10B981' }} />
+            <Typography
+              sx={{
+                ml: 1,
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.68rem',
+                color: '#64748B',
+                display: { xs: 'none', sm: 'inline-block' },
+              }}
+            >
+              dzulfikar.dev // console
+            </Typography>
           </Stack>
 
-          <Stack direction="row" spacing={0.5}>
-            {[
-              { id: 'profile', label: 'engineer.ts', icon: <TerminalIcon sx={{ fontSize: 13 }} /> },
-              {
-                id: 'architecture',
-                label: 'stack.config',
-                icon: <HubOutlinedIcon sx={{ fontSize: 13 }} />,
-              },
-              {
-                id: 'runtime',
-                label: 'telemetry',
-                icon: <SpeedOutlinedIcon sx={{ fontSize: 13 }} />,
-              },
-            ].map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <Box
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                  sx={{
-                    px: 1.25,
-                    py: 0.4,
-                    borderRadius: '6px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 0.6,
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '0.7rem',
-                    fontWeight: isActive ? 700 : 500,
-                    color: isActive ? '#10B981' : '#94A3B8',
-                    bgcolor: isActive ? 'rgba(16, 185, 129, 0.12)' : 'transparent',
-                    border: isActive
-                      ? '1px solid rgba(16, 185, 129, 0.3)'
-                      : '1px solid transparent',
-                    transition: 'all 0.15s ease',
-                    '&:hover': { color: '#F8FAFC' },
-                  }}
-                >
-                  {tab.icon}
-                  {tab.label}
-                </Box>
-              );
-            })}
+          {/* Mode Switcher Buttons */}
+          <Stack direction="row" spacing={0.6}>
+            <Button
+              size="small"
+              onClick={() => {
+                soundFx.playButtonClick();
+                setViewMode('recruiter');
+              }}
+              startIcon={<BoltIcon sx={{ fontSize: 13 }} />}
+              sx={{
+                py: 0.35,
+                px: 1.1,
+                fontSize: '0.68rem',
+                fontFamily: 'var(--font-mono)',
+                bgcolor: viewMode === 'recruiter' ? 'rgba(245, 158, 11, 0.2)' : 'transparent',
+                color: viewMode === 'recruiter' ? '#F59E0B' : '#94A3B8',
+                border:
+                  viewMode === 'recruiter'
+                    ? '1px solid rgba(245, 158, 11, 0.45)'
+                    : '1px solid rgba(255, 255, 255, 0.06)',
+                '&:hover': { color: '#F8FAFC' },
+              }}
+            >
+              Recruiter
+            </Button>
+
+            <Button
+              size="small"
+              onClick={() => {
+                soundFx.playButtonClick();
+                setViewMode('terminal');
+              }}
+              startIcon={<TerminalIcon sx={{ fontSize: 13 }} />}
+              sx={{
+                py: 0.35,
+                px: 1.1,
+                fontSize: '0.68rem',
+                fontFamily: 'var(--font-mono)',
+                bgcolor: viewMode === 'terminal' ? 'rgba(16, 185, 129, 0.16)' : 'transparent',
+                color: viewMode === 'terminal' ? '#34D399' : '#94A3B8',
+                border:
+                  viewMode === 'terminal'
+                    ? '1px solid rgba(16, 185, 129, 0.4)'
+                    : '1px solid rgba(255, 255, 255, 0.06)',
+                '&:hover': { color: '#F8FAFC' },
+              }}
+            >
+              Terminal
+            </Button>
+
+            <Button
+              size="small"
+              onClick={() => {
+                soundFx.playButtonClick();
+                setViewMode('spec');
+              }}
+              startIcon={<CodeIcon sx={{ fontSize: 13 }} />}
+              sx={{
+                py: 0.35,
+                px: 1.1,
+                fontSize: '0.68rem',
+                fontFamily: 'var(--font-mono)',
+                bgcolor: viewMode === 'spec' ? 'rgba(56, 189, 248, 0.16)' : 'transparent',
+                color: viewMode === 'spec' ? '#38BDF8' : '#94A3B8',
+                border:
+                  viewMode === 'spec'
+                    ? '1px solid rgba(56, 189, 248, 0.4)'
+                    : '1px solid rgba(255, 255, 255, 0.06)',
+                '&:hover': { color: '#F8FAFC' },
+              }}
+            >
+              Spec
+            </Button>
+
+            <Button
+              size="small"
+              onClick={() => {
+                soundFx.playButtonClick();
+                setViewMode('3d');
+              }}
+              startIcon={<ViewInArIcon sx={{ fontSize: 13 }} />}
+              sx={{
+                py: 0.35,
+                px: 1.1,
+                fontSize: '0.68rem',
+                fontFamily: 'var(--font-mono)',
+                bgcolor: viewMode === '3d' ? 'rgba(212, 255, 0, 0.14)' : 'transparent',
+                color: viewMode === '3d' ? '#D4FF00' : '#94A3B8',
+                border:
+                  viewMode === '3d'
+                    ? '1px solid rgba(212, 255, 0, 0.4)'
+                    : '1px solid rgba(255, 255, 255, 0.06)',
+                '&:hover': { color: '#F8FAFC' },
+              }}
+            >
+              3D
+            </Button>
           </Stack>
         </Box>
 
-        {/* Interactive Body Content */}
-        <Box sx={{ p: { xs: 2.5, md: 3 }, minHeight: 290 }}>
-          {activeTab === 'profile' && (
-            <Box sx={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem', lineHeight: 1.85 }}>
-              <Typography sx={{ fontFamily: 'inherit', fontSize: 'inherit', color: '#64748B' }}>
-                {'// Live Engineer Specification'}
+        {/* View Mode 0: Recruiter Fast Dossier */}
+        {viewMode === 'recruiter' && (
+          <Box sx={{ p: { xs: 2.5, sm: 3 }, bgcolor: '#080C14', minHeight: 380 }}>
+            {/* Header Status */}
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 2 }}>
+              <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#10B981', boxShadow: '0 0 10px #10B981' }} />
+              <Typography sx={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: '#10B981', fontWeight: 700, letterSpacing: '0.05em' }}>
+                CANDIDATE DOSSIER // HIGH-DENSITY BRIEF
               </Typography>
-              <Typography sx={{ fontFamily: 'inherit', fontSize: 'inherit', color: '#22D3EE' }}>
-                export const{' '}
-                <Box component="span" sx={{ color: '#F8FAFC', fontWeight: 700 }}>
-                  dzulfikar
-                </Box>{' '}
-                = {'{'}
-              </Typography>
-              <Box sx={{ pl: 2.5 }}>
-                <Typography sx={{ fontFamily: 'inherit', fontSize: 'inherit', color: '#CBD5E1' }}>
-                  handle:{' '}
-                  <Box component="span" sx={{ color: '#34D399' }}>
-                    &apos;@NelsFikar&apos;
-                  </Box>
-                  ,
-                </Typography>
-                <Typography sx={{ fontFamily: 'inherit', fontSize: 'inherit', color: '#CBD5E1' }}>
-                  focus:{' '}
-                  <Box component="span" sx={{ color: '#FBBF24' }}>
-                    [&apos;Full-Stack Web&apos;, &apos;System Architecture&apos;, &apos;UI/UX&apos;]
-                  </Box>
-                  ,
-                </Typography>
-                <Typography sx={{ fontFamily: 'inherit', fontSize: 'inherit', color: '#CBD5E1' }}>
-                  coreStack:{' '}
-                  <Box component="span" sx={{ color: '#38BDF8' }}>
-                    [&apos;Next.js 16&apos;, &apos;TypeScript&apos;, &apos;PostgreSQL&apos;, &apos;Prisma&apos;]
-                  </Box>
-                  ,
-                </Typography>
-                <Typography sx={{ fontFamily: 'inherit', fontSize: 'inherit', color: '#CBD5E1' }}>
-                  principles:{' '}
-                  <Box component="span" sx={{ color: '#34D399' }}>
-                    &apos;Clean Code &bull; Type Safety &bull; High Performance&apos;
-                  </Box>
-                  ,
-                </Typography>
-                <Typography sx={{ fontFamily: 'inherit', fontSize: 'inherit', color: '#CBD5E1' }}>
-                  availableForHire:{' '}
-                  <Box component="span" sx={{ color: '#10B981', fontWeight: 700 }}>
-                    true
-                  </Box>
-                </Typography>
-              </Box>
-              <Typography sx={{ fontFamily: 'inherit', fontSize: 'inherit', color: '#22D3EE' }}>
-                {'};'}
-              </Typography>
+            </Stack>
 
-              {/* Bottom Mini Stack Matrix */}
-              <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1, mt: 2.5 }}>
-                {['Next.js App Router', 'React 19', 'TypeScript 5', 'Prisma ORM', 'Docker'].map(
-                  (item) => (
-                    <Chip
-                      key={item}
-                      label={item}
-                      size="small"
-                      sx={{
-                        height: 24,
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '0.68rem',
-                        bgcolor: 'rgba(16, 185, 129, 0.08)',
-                        color: '#6EE7B7',
-                        border: '1px solid rgba(16, 185, 129, 0.22)',
-                      }}
-                    />
-                  )
-                )}
-              </Stack>
+            <Typography variant="h6" sx={{ fontWeight: 800, color: '#F8FAFC', mb: 0.5, fontSize: '1.15rem' }}>
+              Dzulfikar Tadah
+            </Typography>
+            <Typography sx={{ fontFamily: 'var(--font-mono)', color: '#38BDF8', fontSize: '0.8rem', mb: 2 }}>
+              Fullstack Software Engineer & Next.js Architect
+            </Typography>
+
+            {/* Quick Spec Matrix */}
+            <Box sx={{ p: 1.5, borderRadius: '10px', bgcolor: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255, 255, 255, 0.06)', mb: 2 }}>
+              <Grid container spacing={1.5}>
+                <Grid size={{ xs: 6 }}>
+                  <Typography sx={{ fontSize: '0.65rem', color: '#64748B', fontFamily: 'var(--font-mono)' }}>PRIMARY TECH</Typography>
+                  <Typography sx={{ fontSize: '0.78rem', color: '#E2E8F0', fontWeight: 600 }}>Next.js 16, TypeScript, React 19</Typography>
+                </Grid>
+                <Grid size={{ xs: 6 }}>
+                  <Typography sx={{ fontSize: '0.65rem', color: '#64748B', fontFamily: 'var(--font-mono)' }}>DATABASE & BACKEND</Typography>
+                  <Typography sx={{ fontSize: '0.78rem', color: '#E2E8F0', fontWeight: 600 }}>PostgreSQL, Prisma, REST, Docker</Typography>
+                </Grid>
+                <Grid size={{ xs: 6 }}>
+                  <Typography sx={{ fontSize: '0.65rem', color: '#64748B', fontFamily: 'var(--font-mono)' }}>WORK ARRANGEMENT</Typography>
+                  <Typography sx={{ fontSize: '0.78rem', color: '#34D399', fontWeight: 600 }}>Full-Time / Remote / Hybrid</Typography>
+                </Grid>
+                <Grid size={{ xs: 6 }}>
+                  <Typography sx={{ fontSize: '0.65rem', color: '#64748B', fontFamily: 'var(--font-mono)' }}>AVAILABILITY</Typography>
+                  <Typography sx={{ fontSize: '0.78rem', color: '#F59E0B', fontWeight: 600 }}>Immediate Start Available</Typography>
+                </Grid>
+              </Grid>
             </Box>
-          )}
 
-          {activeTab === 'architecture' && (
-            <Stack spacing={1.5}>
+            {/* Core Competencies Checklist */}
+            <Stack spacing={0.8} sx={{ mb: 2.5 }}>
               {[
-                {
-                  layer: '01 / PRESENTATION LAYER',
-                  tech: 'Next.js 16 • React 19 • Tailwind v4 • MUI v9',
-                  color: '#10B981',
-                },
-                {
-                  layer: '02 / APPLICATION & API',
-                  tech: 'Server Actions • REST API • Strict Zod/TS Contracts',
-                  color: '#06B6D4',
-                },
-                {
-                  layer: '03 / DATA & INFRASTRUCTURE',
-                  tech: 'PostgreSQL • Prisma ORM • Docker • Linux CI/CD',
-                  color: '#F59E0B',
-                },
-              ].map((row) => (
-                <Box
-                  key={row.layer}
-                  sx={{
-                    p: 1.75,
-                    borderRadius: '10px',
-                    bgcolor: 'rgba(255, 255, 255, 0.025)',
-                    borderLeft: `3px solid ${row.color}`,
-                  }}
-                >
-                  <Typography
+                'Full lifecycle fullstack engineering with modular, production-ready TypeScript.',
+                'Relational schema architecture with Prisma ORM, pooling & query optimization.',
+                'Modern UI craftsmanship with 60fps animations, MUI, Tailwind & a11y focus.',
+              ].map((text, i) => (
+                <Stack key={i} direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
+                  <CheckCircleOutlineIcon sx={{ fontSize: 15, color: '#10B981', mt: 0.2 }} />
+                  <Typography sx={{ fontSize: '0.74rem', color: '#94A3B8', lineHeight: 1.45 }}>{text}</Typography>
+                </Stack>
+              ))}
+            </Stack>
+
+            {/* Quick Action Buttons */}
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+              <Button
+                component="a"
+                href="/dzulfikar-tadah-cv.pdf"
+                target="_blank"
+                variant="contained"
+                size="small"
+                startIcon={<FileDownloadOutlinedIcon sx={{ fontSize: 16 }} />}
+                sx={{
+                  bgcolor: '#F59E0B',
+                  color: '#06080D',
+                  fontWeight: 700,
+                  fontSize: '0.75rem',
+                  fontFamily: 'var(--font-mono)',
+                  '&:hover': { bgcolor: '#D97706' },
+                }}
+              >
+                Download CV (PDF)
+              </Button>
+              <Button
+                component="a"
+                href="mailto:dzullfkar.t@gmail.com"
+                variant="outlined"
+                size="small"
+                startIcon={<EmailOutlinedIcon sx={{ fontSize: 16 }} />}
+                sx={{
+                  borderColor: 'rgba(255, 255, 255, 0.15)',
+                  color: '#E2E8F0',
+                  fontSize: '0.75rem',
+                  fontFamily: 'var(--font-mono)',
+                  '&:hover': { borderColor: '#10B981', color: '#10B981' },
+                }}
+              >
+                Direct Email
+              </Button>
+              <Button
+                component="a"
+                href="https://wa.me/6285705291761"
+                target="_blank"
+                variant="outlined"
+                size="small"
+                startIcon={<WhatsAppIcon sx={{ fontSize: 16 }} />}
+                sx={{
+                  borderColor: 'rgba(255, 255, 255, 0.15)',
+                  color: '#34D399',
+                  fontSize: '0.75rem',
+                  fontFamily: 'var(--font-mono)',
+                  '&:hover': { borderColor: '#34D399', bgcolor: 'rgba(52, 211, 153, 0.1)' },
+                }}
+              >
+                WhatsApp
+              </Button>
+            </Stack>
+          </Box>
+        )}
+
+        {/* View Mode 1: Interactive Terminal */}
+        {viewMode === 'terminal' && (
+          <InteractiveTerminal
+            availabilityText={availabilityText}
+            availabilityColor={availabilityColor}
+          />
+        )}
+
+        {/* View Mode 2: 3D Canvas */}
+        {viewMode === '3d' && (
+          <Box sx={{ width: '100%', height: 380, bgcolor: '#080B12' }}>
+            <HeroCanvasWrapper />
+          </Box>
+        )}
+
+        {/* View Mode 3: Architecture & Blueprint Spec */}
+        {viewMode === 'spec' && (
+          <Box>
+            {/* Sub-tabs for Spec */}
+            <Box
+              sx={{
+                px: 2,
+                py: 0.75,
+                bgcolor: 'rgba(255, 255, 255, 0.02)',
+                borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+                display: 'flex',
+                gap: 0.5,
+              }}
+            >
+              {[
+                { id: 'profile' as const, label: 'engineer.ts', icon: <TerminalIcon sx={{ fontSize: 13 }} /> },
+                { id: 'architecture' as const, label: 'stack.config', icon: <HubOutlinedIcon sx={{ fontSize: 13 }} /> },
+                { id: 'runtime' as const, label: 'telemetry', icon: <SpeedOutlinedIcon sx={{ fontSize: 13 }} /> },
+              ].map((tab) => {
+                const isActive = activeSpecTab === tab.id;
+                return (
+                  <Box
+                    key={tab.id}
+                    onClick={() => setActiveSpecTab(tab.id)}
                     sx={{
+                      px: 1.1,
+                      py: 0.35,
+                      borderRadius: '5px',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 0.5,
                       fontFamily: 'var(--font-mono)',
                       fontSize: '0.68rem',
-                      fontWeight: 700,
-                      color: row.color,
-                      mb: 0.3,
+                      fontWeight: isActive ? 700 : 500,
+                      color: isActive ? '#38BDF8' : '#94A3B8',
+                      bgcolor: isActive ? 'rgba(56, 189, 248, 0.12)' : 'transparent',
+                      border: isActive ? '1px solid rgba(56, 189, 248, 0.3)' : '1px solid transparent',
                     }}
                   >
-                    {row.layer}
-                  </Typography>
-                  <Typography sx={{ fontSize: '0.84rem', fontWeight: 600, color: '#F8FAFC' }}>
-                    {row.tech}
-                  </Typography>
-                </Box>
-              ))}
-            </Stack>
-          )}
+                    {tab.icon}
+                    {tab.label}
+                  </Box>
+                );
+              })}
+            </Box>
 
-          {activeTab === 'runtime' && (
-            <Stack spacing={2}>
-              {[
-                { label: 'Type Safety & Schema Contracts', val: '100%', color: '#10B981' },
-                { label: 'Core Web Vitals / Performance', val: '99 / 100', color: '#06B6D4' },
-                { label: 'Clean Modular Architecture', val: 'Production Ready', color: '#F59E0B' },
-              ].map((metric) => (
+            <Box sx={{ p: { xs: 2.5, md: 3 }, minHeight: 310 }}>
+              {activeSpecTab === 'profile' && (
                 <Box
-                  key={metric.label}
+                  component="pre"
                   sx={{
-                    p: 1.75,
-                    borderRadius: '10px',
-                    bgcolor: 'rgba(255, 255, 255, 0.025)',
-                    border: '1px solid rgba(255, 255, 255, 0.06)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
+                    m: 0,
+                    fontFamily: 'var(--font-mono), monospace',
+                    fontSize: { xs: '0.74rem', sm: '0.78rem' },
+                    lineHeight: 1.75,
+                    color: '#94A3B8',
+                    overflowX: 'auto',
                   }}
                 >
-                  <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
-                    <CheckCircleOutlineIcon sx={{ fontSize: 18, color: metric.color }} />
-                    <Typography sx={{ fontSize: '0.84rem', color: '#E2E8F0', fontWeight: 600 }}>
-                      {metric.label}
-                    </Typography>
-                  </Stack>
-                  <Typography
-                    sx={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.78rem',
-                      fontWeight: 800,
-                      color: metric.color,
-                    }}
-                  >
-                    {metric.val}
+                  <Typography component="span" sx={{ color: '#F43F5E', fontWeight: 600 }}>
+                    import
+                  </Typography>{' '}
+                  {'{ FullStackEngineer, Systems }'}{' '}
+                  <Typography component="span" sx={{ color: '#F43F5E', fontWeight: 600 }}>
+                    from
+                  </Typography>{' '}
+                  <Typography component="span" sx={{ color: '#38BDF8' }}>
+                    &apos;@dzulfikar/core&apos;
                   </Typography>
+                  ;{'\n\n'}
+                  <Typography component="span" sx={{ color: '#6366F1', fontWeight: 600 }}>
+                    const
+                  </Typography>{' '}
+                  <Typography component="span" sx={{ color: '#F8FAFC', fontWeight: 700 }}>
+                    engineer
+                  </Typography>{' '}
+                  : FullStackEngineer = {'{\n'}
+                  {'  name: '}
+                  <Typography component="span" sx={{ color: '#38BDF8' }}>
+                    &apos;Dzulfikar Tadah&apos;
+                  </Typography>
+                  ,{'\n'}
+                  {'  primaryStack: ['}
+                  <Typography component="span" sx={{ color: '#38BDF8' }}>
+                    &apos;TypeScript&apos;
+                  </Typography>
+                  ,{' '}
+                  <Typography component="span" sx={{ color: '#38BDF8' }}>
+                    &apos;Next.js 16&apos;
+                  </Typography>
+                  ,{' '}
+                  <Typography component="span" sx={{ color: '#38BDF8' }}>
+                    &apos;PostgreSQL&apos;
+                  </Typography>
+                  ],{'\n'}
+                  {'  focus: ['}
+                  <Typography component="span" sx={{ color: '#38BDF8' }}>
+                    &apos;Modular Architecture&apos;
+                  </Typography>
+                  ,{' '}
+                  <Typography component="span" sx={{ color: '#38BDF8' }}>
+                    &apos;Prisma Data Layers&apos;
+                  </Typography>
+                  ],{'\n'}
+                  {'  status: '}
+                  <Typography component="span" sx={{ color: '#34D399', fontWeight: 600 }}>
+                    &apos;Ready for Production&apos;
+                  </Typography>
+                  ,{'\n'}
+                  {'};'}
                 </Box>
-              ))}
-            </Stack>
-          )}
-        </Box>
+              )}
+
+              {activeSpecTab === 'architecture' && (
+                <Stack spacing={1.5}>
+                  {[
+                    {
+                      layer: '01 / PRESENTATION LAYER',
+                      tech: 'Next.js 16 • React 19 • Tailwind v4 • MUI v9 • Three.js',
+                      color: '#10B981',
+                    },
+                    {
+                      layer: '02 / APPLICATION & API',
+                      tech: 'Server Actions • REST API • Strict Zod/TS Contracts',
+                      color: '#06B6D4',
+                    },
+                    {
+                      layer: '03 / DATA & INFRASTRUCTURE',
+                      tech: 'PostgreSQL • Prisma ORM • Neon Cloud • Linux CI/CD',
+                      color: '#F59E0B',
+                    },
+                  ].map((row) => (
+                    <Box
+                      key={row.layer}
+                      sx={{
+                        p: 1.5,
+                        borderRadius: '10px',
+                        bgcolor: 'rgba(255, 255, 255, 0.025)',
+                        borderLeft: `3px solid ${row.color}`,
+                      }}
+                    >
+                      <Typography
+                        sx={{
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '0.66rem',
+                          fontWeight: 700,
+                          color: row.color,
+                          mb: 0.3,
+                        }}
+                      >
+                        {row.layer}
+                      </Typography>
+                      <Typography sx={{ fontSize: '0.82rem', fontWeight: 600, color: '#F8FAFC' }}>
+                        {row.tech}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Stack>
+              )}
+
+              {activeSpecTab === 'runtime' && (
+                <Stack spacing={1.5}>
+                  {[
+                    { label: 'Type Safety & Schema Contracts', val: '100%', color: '#10B981' },
+                    { label: 'Core Web Vitals / Performance', val: '99 / 100', color: '#06B6D4' },
+                    { label: 'Modular Architecture Quality', val: 'Production Ready', color: '#F59E0B' },
+                  ].map((metric) => (
+                    <Box
+                      key={metric.label}
+                      sx={{
+                        p: 1.5,
+                        borderRadius: '10px',
+                        bgcolor: 'rgba(255, 255, 255, 0.025)',
+                        border: '1px solid rgba(255, 255, 255, 0.06)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                      }}
+                    >
+                      <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
+                        <CheckCircleOutlineIcon sx={{ fontSize: 17, color: metric.color }} />
+                        <Typography sx={{ fontSize: '0.82rem', color: '#E2E8F0', fontWeight: 600 }}>
+                          {metric.label}
+                        </Typography>
+                      </Stack>
+                      <Typography
+                        sx={{
+                          fontFamily: 'var(--font-mono)',
+                          fontSize: '0.76rem',
+                          fontWeight: 800,
+                          color: metric.color,
+                        }}
+                      >
+                        {metric.val}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Stack>
+              )}
+            </Box>
+          </Box>
+        )}
 
         {/* Bottom Status Bar */}
         <Box
           sx={{
             px: 2.5,
-            py: 1.25,
-            bgcolor: 'rgba(8, 11, 17, 0.92)',
+            py: 1,
+            bgcolor: 'rgba(8, 11, 17, 0.95)',
             borderTop: '1px solid rgba(255, 255, 255, 0.06)',
             display: 'flex',
             alignItems: 'center',
@@ -435,27 +696,27 @@ export default function HeroDeveloperVisual() {
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
             <Box
               className="pulse-indicator"
-              sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#10B981' }}
+              sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: availabilityColor }}
             />
             <Typography
               sx={{
                 fontFamily: 'var(--font-mono)',
-                fontSize: '0.7rem',
+                fontSize: '0.68rem',
                 color: '#94A3B8',
               }}
             >
-              STATUS: OPEN FOR COLLABORATION
+              {availabilityText}
             </Typography>
           </Stack>
           <Typography
             sx={{
               fontFamily: 'var(--font-mono)',
-              fontSize: '0.7rem',
+              fontSize: '0.68rem',
               color: '#10B981',
               fontWeight: 700,
             }}
           >
-            UTF-8 // TS 5.x
+            UTF-8 // READY
           </Typography>
         </Box>
       </Paper>

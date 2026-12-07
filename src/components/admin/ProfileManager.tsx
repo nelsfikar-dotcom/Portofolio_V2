@@ -34,6 +34,9 @@ interface ProfileData {
   githubUrl: string | null;
   linkedinUrl: string | null;
   emailPublic: string | null;
+  availabilityStatus?: string | null;
+  availabilityColor?: string | null;
+  statusNote?: string | null;
 }
 
 export default function ProfileManager({ initialProfile }: { initialProfile: ProfileData | null }) {
@@ -47,6 +50,10 @@ export default function ProfileManager({ initialProfile }: { initialProfile: Pro
     githubUrl: initialProfile?.githubUrl || 'https://github.com/nelsfikar-dotcom',
     linkedinUrl: initialProfile?.linkedinUrl || 'https://linkedin.com',
     cvUrl: initialProfile?.cvUrl || '',
+    availabilityStatus:
+      initialProfile?.availabilityStatus || 'AVAILABLE FOR FULL-STACK & ENGINEERING PROJECTS',
+    availabilityColor: initialProfile?.availabilityColor || '#10B981',
+    statusNote: initialProfile?.statusNote || '',
   });
 
   const [loading, setLoading] = useState(false);
@@ -70,9 +77,12 @@ export default function ProfileManager({ initialProfile }: { initialProfile: Pro
         githubUrl: formData.githubUrl || undefined,
         linkedinUrl: formData.linkedinUrl || undefined,
         cvUrl: formData.cvUrl || undefined,
+        availabilityStatus: formData.availabilityStatus || undefined,
+        availabilityColor: formData.availabilityColor || undefined,
+        statusNote: formData.statusNote || undefined,
       });
 
-      setSuccess('Operator identity synchronized across all public routes.');
+      setSuccess('Operator identity & availability synchronized across all public routes.');
     } catch (err: unknown) {
       if (err instanceof Error) setError(err.message);
       else setError('Failed to update profile.');
@@ -128,6 +138,92 @@ export default function ProfileManager({ initialProfile }: { initialProfile: Pro
                 </Alert>
               )}
               {error && <Alert severity="error">{error}</Alert>}
+
+              <Typography
+                variant="caption"
+                sx={{ fontFamily: 'var(--font-mono), monospace', color: '#64748B', fontWeight: 700 }}
+              >
+                00 // REALTIME AVAILABILITY STATUS (CMS CONTROLLED)
+              </Typography>
+
+              <Box
+                sx={{
+                  p: 2.25,
+                  borderRadius: '10px',
+                  bgcolor: 'rgba(255, 255, 255, 0.02)',
+                  border: '1px solid rgba(255, 255, 255, 0.08)',
+                }}
+              >
+                <TextField
+                  label="Availability Status Badge Text"
+                  fullWidth
+                  value={formData.availabilityStatus}
+                  onChange={(e) => setFormData({ ...formData, availabilityStatus: e.target.value })}
+                  helperText="Displayed in the glowing pill on the public homepage hero & terminal."
+                  sx={{ mb: 2 }}
+                />
+
+                <Typography sx={{ fontSize: '0.75rem', color: '#94A3B8', mb: 1, fontWeight: 600 }}>
+                  Preset Status Options:
+                </Typography>
+                <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap', gap: 1, mb: 2.5 }}>
+                  {[
+                    { text: 'AVAILABLE FOR FULL-STACK & ENGINEERING PROJECTS', color: '#10B981' },
+                    { text: 'AVAILABLE FOR FREELANCE & CONTRACT', color: '#38BDF8' },
+                    { text: 'CURRENTLY LEARNING & R&D', color: '#F59E0B' },
+                    { text: 'DEEP IN ACTIVE DEVELOPMENT', color: '#A855F7' },
+                  ].map((preset) => (
+                    <Chip
+                      key={preset.text}
+                      label={preset.text}
+                      size="small"
+                      onClick={() =>
+                        setFormData({
+                          ...formData,
+                          availabilityStatus: preset.text,
+                          availabilityColor: preset.color,
+                        })
+                      }
+                      sx={{
+                        fontSize: '0.68rem',
+                        fontFamily: 'var(--font-mono)',
+                        cursor: 'pointer',
+                        bgcolor: `${preset.color}18`,
+                        color: preset.color,
+                        border: `1px solid ${preset.color}40`,
+                      }}
+                    />
+                  ))}
+                </Stack>
+
+                <Typography sx={{ fontSize: '0.75rem', color: '#94A3B8', mb: 1, fontWeight: 600 }}>
+                  Indicator Accent Color:
+                </Typography>
+                <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+                  {['#10B981', '#38BDF8', '#6366F1', '#F59E0B', '#A855F7', '#F43F5E'].map((c) => (
+                    <Box
+                      key={c}
+                      onClick={() => setFormData({ ...formData, availabilityColor: c })}
+                      sx={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: '50%',
+                        bgcolor: c,
+                        cursor: 'pointer',
+                        border:
+                          formData.availabilityColor === c
+                            ? '3px solid #FFFFFF'
+                            : '2px solid transparent',
+                        boxShadow:
+                          formData.availabilityColor === c
+                            ? `0 0 12px ${c}`
+                            : 'none',
+                        transition: 'all 0.2s ease',
+                      }}
+                    />
+                  ))}
+                </Stack>
+              </Box>
 
               <Typography
                 variant="caption"
@@ -311,6 +407,41 @@ export default function ProfileManager({ initialProfile }: { initialProfile: Pro
                 </Typography>
               </Box>
             </Stack>
+
+            {/* Live Availability Status Pill Preview */}
+            <Box sx={{ mb: 2 }}>
+              <Box
+                sx={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 1,
+                  px: 1.5,
+                  py: 0.5,
+                  borderRadius: '6px',
+                  bgcolor: `${formData.availabilityColor}1A`,
+                  border: `1px solid ${formData.availabilityColor}48`,
+                }}
+              >
+                <Box
+                  sx={{
+                    width: 7,
+                    height: 7,
+                    borderRadius: '50%',
+                    bgcolor: formData.availabilityColor,
+                  }}
+                />
+                <Typography
+                  sx={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.65rem',
+                    fontWeight: 700,
+                    color: formData.availabilityColor,
+                  }}
+                >
+                  {formData.availabilityStatus}
+                </Typography>
+              </Box>
+            </Box>
 
             <Typography
               variant="body2"

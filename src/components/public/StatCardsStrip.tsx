@@ -15,9 +15,9 @@ interface StatCardConfig {
 const statItems: StatCardConfig[] = [
   {
     code: '01 / EXPERIENCE',
-    target: 4,
+    target: 1,
     suffix: '+ Thn',
-    label: 'Pengembangan Web End-to-End',
+    label: 'Pengembangan Web/Mobile End-to-End',
     accent: '#10B981',
   },
   {

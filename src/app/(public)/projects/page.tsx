@@ -6,17 +6,22 @@ import { ContentStatus } from '@prisma/client';
 import ProjectExplorer from '@/components/public/ProjectExplorer';
 
 async function ProjectList() {
-  const projects = await prisma.project.findMany({
-    where: {
-      status: ContentStatus.PUBLISHED,
-    },
-    include: {
-      technologies: true,
-    },
-    orderBy: {
-      year: 'desc',
-    },
-  });
+  let projects: any[] = [];
+  try {
+    projects = await prisma.project.findMany({
+      where: {
+        status: ContentStatus.PUBLISHED,
+      },
+      include: {
+        technologies: true,
+      },
+      orderBy: {
+        year: 'desc',
+      },
+    });
+  } catch (error) {
+    console.warn('[Prisma] Could not fetch projects (cold boot or connection error):', error);
+  }
 
   return <ProjectExplorer projects={projects} />;
 }

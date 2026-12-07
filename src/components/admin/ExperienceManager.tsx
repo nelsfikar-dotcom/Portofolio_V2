@@ -31,6 +31,7 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
+import MenuItem from '@mui/material/MenuItem';
 import { saveExperience, deleteExperience } from '@/lib/admin-actions';
 
 interface ExperienceData {
@@ -41,6 +42,7 @@ interface ExperienceData {
   startDate: Date;
   endDate: Date | null;
   isCurrent: boolean;
+  categoryType?: string;
 }
 
 export default function ExperienceManager({
@@ -64,6 +66,7 @@ export default function ExperienceManager({
     startDate: new Date().toISOString().substring(0, 10),
     endDate: '',
     isCurrent: true,
+    categoryType: 'WORK',
   });
 
   const activeCount = experiences.filter((e) => e.isCurrent).length;
@@ -78,6 +81,7 @@ export default function ExperienceManager({
       startDate: new Date().toISOString().substring(0, 10),
       endDate: '',
       isCurrent: true,
+      categoryType: 'WORK',
     });
     setError(null);
     setOpenDialog(true);
@@ -92,6 +96,7 @@ export default function ExperienceManager({
       startDate: new Date(exp.startDate).toISOString().substring(0, 10),
       endDate: exp.endDate ? new Date(exp.endDate).toISOString().substring(0, 10) : '',
       isCurrent: exp.isCurrent,
+      categoryType: exp.categoryType || 'WORK',
     });
     setError(null);
     setOpenDialog(true);
@@ -111,6 +116,7 @@ export default function ExperienceManager({
         startDate: formData.startDate,
         endDate: formData.endDate || undefined,
         isCurrent: formData.isCurrent,
+        categoryType: formData.categoryType,
       });
 
       setOpenDialog(false);
@@ -349,6 +355,20 @@ export default function ExperienceManager({
                 onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
                 placeholder="e.g. Acme Systems Inc."
               />
+
+              <TextField
+                select
+                label="Timeline Category / Type"
+                required
+                fullWidth
+                value={formData.categoryType}
+                onChange={(e) => setFormData({ ...formData, categoryType: e.target.value })}
+                helperText="Menentukan pengelompokan di Developer Journey Timeline"
+              >
+                <MenuItem value="WORK">Career / Full-Time & Freelance Engineering</MenuItem>
+                <MenuItem value="MILESTONE">Milestone / Proyek Pertama & Breakthrough</MenuItem>
+                <MenuItem value="EDUCATION">Education / Sertifikasi & Bootcamp</MenuItem>
+              </TextField>
 
               <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                 <TextField

@@ -25,6 +25,8 @@ import StatCardsStrip from '@/components/public/StatCardsStrip';
 import CodingActivity from '@/components/public/CodingActivity';
 import ProjectCard from '@/components/public/ProjectCard';
 
+export const instant = false;
+
 const heroSocialLinks = [
   {
     label: 'GitHub (@NelsFikar)',
@@ -54,18 +56,23 @@ const heroSocialLinks = [
 ];
 
 async function FeaturedProjectsList() {
-  const featuredProjects = await prisma.project.findMany({
-    where: {
-      status: ContentStatus.PUBLISHED,
-    },
-    take: 4,
-    include: {
-      technologies: true,
-    },
-    orderBy: {
-      year: 'desc',
-    },
-  });
+  let featuredProjects: any[] = [];
+  try {
+    featuredProjects = await prisma.project.findMany({
+      where: {
+        status: ContentStatus.PUBLISHED,
+      },
+      take: 4,
+      include: {
+        technologies: true,
+      },
+      orderBy: {
+        year: 'desc',
+      },
+    });
+  } catch (error) {
+    console.warn('[Prisma] Could not fetch featured projects (database cold start or connection error):', error);
+  }
 
   if (featuredProjects.length === 0) {
     return (
@@ -109,7 +116,17 @@ function FeaturedProjectsFallback() {
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  let profile = null;
+  try {
+    profile = await prisma.profile.findFirst();
+  } catch (error) {
+    console.warn('[Prisma] Could not fetch profile for HomePage (database cold start or connection error):', error);
+  }
+  const availabilityText =
+    profile?.availabilityStatus || 'AVAILABLE FOR FULL-STACK & ENGINEERING PROJECTS';
+  const availabilityColor = profile?.availabilityColor || '#10B981';
+
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 5, md: 8 } }}>
       {/* 1. ASYMMETRIC ARCHITECTURAL HERO SECTION (Text Left, Interactive Spec Right) */}
@@ -129,24 +146,24 @@ export default function HomePage() {
                       px: 1.75,
                       py: 0.6,
                       borderRadius: '8px',
-                      bgcolor: 'rgba(16, 185, 129, 0.1)',
-                      border: '1px solid rgba(16, 185, 129, 0.28)',
+                      bgcolor: `${availabilityColor}1A`,
+                      border: `1px solid ${availabilityColor}48`,
                     }}
                   >
                     <Box
                       className="pulse-indicator"
-                      sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: '#10B981' }}
+                      sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: availabilityColor }}
                     />
                     <Typography
                       sx={{
                         fontFamily: 'var(--font-mono)',
                         fontSize: '0.72rem',
                         fontWeight: 700,
-                        color: '#34D399',
+                        color: availabilityColor,
                         letterSpacing: '0.06em',
                       }}
                     >
-                      AVAILABLE FOR FULL-STACK & ENGINEERING PROJECTS
+                      {availabilityText}
                     </Typography>
                   </Box>
                 </Box>
@@ -272,7 +289,10 @@ export default function HomePage() {
 
             {/* Right Column: Interactive Code & Architecture Spec Terminal */}
             <Grid size={{ xs: 12, md: 5 }}>
-              <HeroDeveloperVisual />
+              <HeroDeveloperVisual
+                availabilityText={availabilityText}
+                availabilityColor={availabilityColor}
+              />
             </Grid>
           </Grid>
         </Box>

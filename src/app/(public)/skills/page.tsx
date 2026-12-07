@@ -15,6 +15,7 @@ import { prisma } from '@/lib/prisma';
 import { SkillCategory } from '@prisma/client';
 import CollaborationSection from '@/components/public/CollaborationSection';
 import ScrollExperienceTimeline from '@/components/public/ScrollExperienceTimeline';
+import InteractiveTechStackExplorer from '@/components/public/InteractiveTechStackExplorer';
 
 type IconType =
   | 'nextjs'
@@ -504,33 +505,38 @@ function formatYearPeriod(startDate: Date, endDate: Date | null, current: boolea
 }
 
 async function SkillsAndExperienceContent() {
-  const [allSkills, experiences, profile] = await Promise.all([
-    prisma.skill.findMany({ orderBy: { sortOrder: 'asc' } }),
-    prisma.experience.findMany({ orderBy: { startDate: 'desc' } }),
-    prisma.profile.findFirst(),
-  ]);
+  let allSkills: any[] = [];
+  let experiences: any[] = [];
+  let profile: any = null;
+  let publishedProjects: any[] = [];
+
+  try {
+    const [skillsData, expData, profData, projData] = await Promise.all([
+      prisma.skill.findMany({ orderBy: { sortOrder: 'asc' } }),
+      prisma.experience.findMany({ orderBy: { startDate: 'desc' } }),
+      prisma.profile.findFirst(),
+      prisma.project.findMany({
+        where: { status: 'PUBLISHED' },
+        include: { technologies: true },
+        orderBy: { year: 'desc' },
+      }),
+    ]);
+    allSkills = skillsData;
+    experiences = expData;
+    profile = profData;
+    publishedProjects = projData;
+  } catch (error) {
+    console.warn('[Prisma] Could not fetch skills and experience content:', error);
+  }
 
   return (
     <Stack spacing={{ xs: 9, md: 12 }}>
-      {/* 1. SKILLS & EXPERTISE CIRCULAR RING GRID */}
+      {/* 1. INTERACTIVE TECH STACK & PROJECT EXPLORER */}
       <Box>
-        <Grid container spacing={2.5}>
-          {allSkills.map((skill, idx) => {
-            const meta = getSkillMeta(skill.name, skill.category, idx);
-            return (
-              <Grid key={skill.id} size={{ xs: 6, sm: 4, md: 2.4 }}>
-                <CircularSkillCard
-                  name={skill.name}
-                  percent={meta.percent}
-                  color={meta.color}
-                  iconType={meta.iconType}
-                  categoryLabel={meta.categoryLabel}
-                  logoUrl={meta.logoUrl}
-                />
-              </Grid>
-            );
-          })}
-        </Grid>
+        <InteractiveTechStackExplorer
+          skills={allSkills}
+          projects={publishedProjects}
+        />
       </Box>
 
       {/* 2. EXPERIENCE TIMELINE SECTION */}
@@ -587,6 +593,7 @@ async function SkillsAndExperienceContent() {
             periodLabel: formatYearPeriod(exp.startDate, exp.endDate, exp.isCurrent),
             description: exp.description,
             isCurrent: exp.isCurrent,
+            categoryType: exp.categoryType || 'WORK',
           }))}
         />
       </Box>

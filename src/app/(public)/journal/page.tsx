@@ -17,14 +17,19 @@ import { prisma } from '@/lib/prisma';
 import { ContentStatus } from '@prisma/client';
 
 async function JournalList() {
-  const articles = await prisma.article.findMany({
-    where: {
-      status: ContentStatus.PUBLISHED,
-    },
-    orderBy: {
-      createdAt: 'desc',
-    },
-  });
+  let articles: any[] = [];
+  try {
+    articles = await prisma.article.findMany({
+      where: {
+        status: ContentStatus.PUBLISHED,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  } catch (error) {
+    console.warn('[Prisma] Could not fetch articles (cold boot or connection error):', error);
+  }
 
   if (articles.length === 0) {
     return (

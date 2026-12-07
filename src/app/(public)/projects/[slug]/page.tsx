@@ -193,6 +193,158 @@ async function ProjectDetailContent({ slugPromise }: { slugPromise: Promise<{ sl
           </Typography>
         </Paper>
 
+        {/* Detailed Case Study Pillars (if configured) */}
+        {(project.problemStatement ||
+          project.solutionDetails ||
+          project.challengesFaced ||
+          project.metricsImpact) && (
+          <Grid container spacing={3} sx={{ mb: 4 }}>
+            {project.problemStatement && (
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: 3,
+                    bgcolor: 'var(--surface-elevated)',
+                    border: '1px solid rgba(239, 68, 68, 0.25)',
+                    borderRadius: 2.5,
+                    height: '100%',
+                    borderLeft: '4px solid #EF4444',
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.68rem',
+                      fontWeight: 700,
+                      color: '#EF4444',
+                      letterSpacing: '0.08em',
+                      mb: 0.75,
+                    }}
+                  >
+                    01 // THE CHALLENGE & PROBLEM STATEMENT
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ lineHeight: 1.8, whiteSpace: 'pre-line' }}
+                  >
+                    {project.problemStatement}
+                  </Typography>
+                </Paper>
+              </Grid>
+            )}
+
+            {project.solutionDetails && (
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: 3,
+                    bgcolor: 'var(--surface-elevated)',
+                    border: '1px solid rgba(16, 185, 129, 0.25)',
+                    borderRadius: 2.5,
+                    height: '100%',
+                    borderLeft: '4px solid #10B981',
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.68rem',
+                      fontWeight: 700,
+                      color: '#10B981',
+                      letterSpacing: '0.08em',
+                      mb: 0.75,
+                    }}
+                  >
+                    02 // ARCHITECTURE & ENGINEERING SOLUTION
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ lineHeight: 1.8, whiteSpace: 'pre-line' }}
+                  >
+                    {project.solutionDetails}
+                  </Typography>
+                </Paper>
+              </Grid>
+            )}
+
+            {project.challengesFaced && (
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: 3,
+                    bgcolor: 'var(--surface-elevated)',
+                    border: '1px solid rgba(245, 158, 11, 0.25)',
+                    borderRadius: 2.5,
+                    height: '100%',
+                    borderLeft: '4px solid #F59E0B',
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.68rem',
+                      fontWeight: 700,
+                      color: '#F59E0B',
+                      letterSpacing: '0.08em',
+                      mb: 0.75,
+                    }}
+                  >
+                    03 // KEY DECISIONS & TRADE-OFFS
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ lineHeight: 1.8, whiteSpace: 'pre-line' }}
+                  >
+                    {project.challengesFaced}
+                  </Typography>
+                </Paper>
+              </Grid>
+            )}
+
+            {project.metricsImpact && (
+              <Grid size={{ xs: 12, md: 6 }}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: 3,
+                    bgcolor: 'var(--surface-elevated)',
+                    border: '1px solid rgba(56, 189, 248, 0.25)',
+                    borderRadius: 2.5,
+                    height: '100%',
+                    borderLeft: '4px solid #38BDF8',
+                  }}
+                >
+                  <Typography
+                    sx={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.68rem',
+                      fontWeight: 700,
+                      color: '#38BDF8',
+                      letterSpacing: '0.08em',
+                      mb: 0.75,
+                    }}
+                  >
+                    04 // MEASURABLE OUTCOMES & IMPACT
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ lineHeight: 1.8, whiteSpace: 'pre-line' }}
+                  >
+                    {project.metricsImpact}
+                  </Typography>
+                </Paper>
+              </Grid>
+            )}
+          </Grid>
+        )}
+
         <Grid container spacing={3}>
           <Grid size={{ xs: 12, md: 6 }}>
             <Paper

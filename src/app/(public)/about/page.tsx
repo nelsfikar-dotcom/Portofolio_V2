@@ -80,7 +80,12 @@ const FAQ_ITEMS = [
 ];
 
 async function AboutContent() {
-  const profile = await prisma.profile.findFirst();
+  let profile = null;
+  try {
+    profile = await prisma.profile.findFirst();
+  } catch (error) {
+    console.warn('[Prisma] Could not fetch profile for AboutContent:', error);
+  }
   const fullName = profile?.fullName || 'Dzulfikar Tadah';
   const role = profile?.role || 'Full-Stack Software Engineer';
   const email = profile?.emailPublic || 'dzullfkar.t@gmail.com';

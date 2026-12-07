@@ -38,6 +38,21 @@ export async function POST(request: Request) {
     const base64Data = buffer.toString('base64');
     const publicUrl = `data:${file.type};base64,${base64Data}`;
 
+    // Simpan metadata ke tabel Media di database
+    try {
+      await prisma.media.create({
+        data: {
+          fileName: file.name,
+          fileUrl: publicUrl,
+          fileType: file.type,
+          fileSize: file.size,
+        },
+      });
+      revalidatePath('/admin/media');
+    } catch (saveErr) {
+      console.warn('Could not record to media table:', saveErr);
+    }
+
     // Jika disertai projectId, langsung simpan ke kolom thumbnail Project di database
     if (projectId) {
       const updated = await prisma.project.update({

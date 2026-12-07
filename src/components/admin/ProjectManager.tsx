@@ -56,6 +56,10 @@ interface ProjectData {
   status: ContentStatus;
   liveUrl: string | null;
   repoUrl: string | null;
+  problemStatement?: string | null;
+  solutionDetails?: string | null;
+  challengesFaced?: string | null;
+  metricsImpact?: string | null;
   technologies: { id: string; name: string }[];
 }
 
@@ -87,6 +91,10 @@ export default function ProjectManager({ initialProjects }: { initialProjects: P
     liveUrl: string;
     repoUrl: string;
     technologies: string;
+    problemStatement: string;
+    solutionDetails: string;
+    challengesFaced: string;
+    metricsImpact: string;
   }>({
     title: '',
     slug: '',
@@ -100,6 +108,10 @@ export default function ProjectManager({ initialProjects }: { initialProjects: P
     liveUrl: '',
     repoUrl: '',
     technologies: 'Next.js, TypeScript, PostgreSQL, Prisma',
+    problemStatement: '',
+    solutionDetails: '',
+    challengesFaced: '',
+    metricsImpact: '',
   });
 
   const stats = useMemo(() => {
@@ -142,6 +154,10 @@ export default function ProjectManager({ initialProjects }: { initialProjects: P
       liveUrl: '',
       repoUrl: '',
       technologies: 'Next.js, TypeScript, PostgreSQL',
+      problemStatement: '',
+      solutionDetails: '',
+      challengesFaced: '',
+      metricsImpact: '',
     });
     setError(null);
     setOpenDialog(true);
@@ -162,6 +178,10 @@ export default function ProjectManager({ initialProjects }: { initialProjects: P
       liveUrl: project.liveUrl || '',
       repoUrl: project.repoUrl || '',
       technologies: project.technologies.map((t) => t.name).join(', '),
+      problemStatement: project.problemStatement || '',
+      solutionDetails: project.solutionDetails || '',
+      challengesFaced: project.challengesFaced || '',
+      metricsImpact: project.metricsImpact || '',
     });
     setError(null);
     setOpenDialog(true);
@@ -256,6 +276,10 @@ export default function ProjectManager({ initialProjects }: { initialProjects: P
         liveUrl: formData.liveUrl,
         repoUrl: formData.repoUrl,
         technologies: techArray,
+        problemStatement: formData.problemStatement,
+        solutionDetails: formData.solutionDetails,
+        challengesFaced: formData.challengesFaced,
+        metricsImpact: formData.metricsImpact,
       });
 
       setOpenDialog(false);
@@ -685,11 +709,73 @@ export default function ProjectManager({ initialProjects }: { initialProjects: P
                 label="Technical Architecture & Case Study (Description)"
                 required
                 multiline
-                rows={5}
+                rows={4}
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 helperText="Detail the engineering problem, system architecture, and measurable outcomes."
               />
+
+              {/* Enhanced Case Study Sections */}
+              <Box
+                sx={{
+                  p: 2.5,
+                  borderRadius: '12px',
+                  bgcolor: 'rgba(255, 255, 255, 0.02)',
+                  border: '1px solid rgba(255, 255, 255, 0.07)',
+                }}
+              >
+                <Typography
+                  sx={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    color: '#10B981',
+                    letterSpacing: '0.08em',
+                    mb: 1.5,
+                  }}
+                >
+                  DEEP CASE STUDY BREAKDOWN (OPTIONAL BUT RECOMMENDED)
+                </Typography>
+
+                <Stack spacing={2}>
+                  <TextField
+                    label="Problem Statement & Background"
+                    multiline
+                    rows={3}
+                    fullWidth
+                    value={formData.problemStatement}
+                    onChange={(e) => setFormData({ ...formData, problemStatement: e.target.value })}
+                    helperText="Masalah apa yang dihadapi, tantangan bisnis, atau kebutuhan spesifik sistem."
+                  />
+                  <TextField
+                    label="Solution & Architecture Details"
+                    multiline
+                    rows={3}
+                    fullWidth
+                    value={formData.solutionDetails}
+                    onChange={(e) => setFormData({ ...formData, solutionDetails: e.target.value })}
+                    helperText="Pendekatan teknis, arsitektur data, komponen utama, dan integrasi yang dibangun."
+                  />
+                  <TextField
+                    label="Key Engineering Challenges & Decisions"
+                    multiline
+                    rows={2}
+                    fullWidth
+                    value={formData.challengesFaced}
+                    onChange={(e) => setFormData({ ...formData, challengesFaced: e.target.value })}
+                    helperText="Hambatan performa, konkurensi, keamanan, atau trade-off teknis yang diselesaikan."
+                  />
+                  <TextField
+                    label="Measurable Results & Performance Metrics"
+                    multiline
+                    rows={2}
+                    fullWidth
+                    value={formData.metricsImpact}
+                    onChange={(e) => setFormData({ ...formData, metricsImpact: e.target.value })}
+                    helperText="Dampak terukur: misal latency turun 40%, 100% type safety, efisiensi operasional."
+                  />
+                </Stack>
+              </Box>
 
               <TextField
                 label="Technology Stack (Comma-separated)"

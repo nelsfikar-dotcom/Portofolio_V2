@@ -19,10 +19,18 @@ function formatYearPeriod(startDate: Date, endDate: Date | null, isCurrent: bool
 }
 
 async function ExperienceContent() {
-  const [experiences, profile] = await Promise.all([
-    prisma.experience.findMany({ orderBy: { startDate: 'desc' } }),
-    prisma.profile.findFirst(),
-  ]);
+  let experiences: any[] = [];
+  let profile = null;
+  try {
+    const [expData, profData] = await Promise.all([
+      prisma.experience.findMany({ orderBy: { startDate: 'desc' } }),
+      prisma.profile.findFirst(),
+    ]);
+    experiences = expData;
+    profile = profData;
+  } catch (error) {
+    console.warn('[Prisma] Could not fetch experiences (cold boot or connection error):', error);
+  }
 
   const timelineItems = experiences.map((exp) => ({
     id: exp.id,
@@ -31,6 +39,7 @@ async function ExperienceContent() {
     periodLabel: formatYearPeriod(exp.startDate, exp.endDate, exp.isCurrent),
     description: exp.description,
     isCurrent: exp.isCurrent,
+    categoryType: exp.categoryType || 'WORK',
   }));
 
   return (

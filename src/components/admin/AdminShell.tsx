@@ -33,6 +33,9 @@ import BusinessCenterOutlinedIcon from '@mui/icons-material/BusinessCenterOutlin
 import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
 import MarkEmailUnreadOutlinedIcon from '@mui/icons-material/MarkEmailUnreadOutlined';
 import BadgeOutlinedIcon from '@mui/icons-material/BadgeOutlined';
+import PhotoLibraryOutlinedIcon from '@mui/icons-material/PhotoLibraryOutlined';
+import TuneOutlinedIcon from '@mui/icons-material/TuneOutlined';
+import TravelExploreIcon from '@mui/icons-material/TravelExplore';
 import LogoutIcon from '@mui/icons-material/Logout';
 import LaunchIcon from '@mui/icons-material/Launch';
 import SearchIcon from '@mui/icons-material/Search';
@@ -108,6 +111,30 @@ const menuItems: NavItem[] = [
     icon: <BadgeOutlinedIcon sx={{ fontSize: 19 }} />,
     href: '/admin/profile',
     group: 'IDENTITY & INBOX',
+  },
+  {
+    text: 'Media Library',
+    code: '08',
+    subtitle: 'Uploads, assets & screenshots',
+    icon: <PhotoLibraryOutlinedIcon sx={{ fontSize: 19 }} />,
+    href: '/admin/media',
+    group: 'CONTENT ENGINE',
+  },
+  {
+    text: 'SEO & Metadata',
+    code: '09',
+    subtitle: 'Search indexing & social cards',
+    icon: <TravelExploreIcon sx={{ fontSize: 19 }} />,
+    href: '/admin/seo',
+    group: 'WORKSPACE',
+  },
+  {
+    text: 'Settings & Theme',
+    code: '10',
+    subtitle: 'Visuals & homepage builder',
+    icon: <TuneOutlinedIcon sx={{ fontSize: 19 }} />,
+    href: '/admin/settings',
+    group: 'WORKSPACE',
   },
 ];
 
